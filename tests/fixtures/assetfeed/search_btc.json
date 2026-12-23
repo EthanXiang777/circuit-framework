@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "slug": "bitcoin",
+      "rank": 1
+    },
+    {
+      "id": 2,
+      "symbol": "XBTC",
+      "name": "Example Wrapped Coin",
+      "slug": "example-wrapped",
+      "rank": 900
+    }
+  ]
+}

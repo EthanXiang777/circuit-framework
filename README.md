@@ -41,6 +41,10 @@ All crypto analysts share one immutable `CryptoMarketSnapshot` built at the star
 
 After debate, the Trader emits a structured `CryptoTradeProposal` (`LONG` / `SHORT` / `NO_TRADE`). The Deterministic Risk Gate sizes, clamps, and may reject.
 
+### Optional: AssetFeed mentions for the Sentiment analyst
+
+Off by default. With `TRADINGAGENTS_ASSETFEED_ENABLED=true` and `ASSETFEED_API_KEY` set, crypto runs give the Sentiment analyst one more block: daily post mentions and a 0-100 sentiment index for the coin, from the [AssetFeed API](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=circuit-framework), for up to the last 7 days it has. The values are daily and can lag, so they do not help with timing. Days after the trade date are left out. It needs your own AssetFeed API key; with no key or a failed request the block just says it is unavailable.
+
 ## Hyperliquid public data
 
 Market data uses only `POST https://api.hyperliquid.xyz/info` (candles, L2 book, meta/asset contexts, funding history). No authentication. Unit tests load fixtures from `tests/fixtures/hyperliquid/` and must not hit the network.
