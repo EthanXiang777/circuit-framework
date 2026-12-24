@@ -23,6 +23,8 @@ _API = "https://api.assetfeed.com/api/v2/{name}?{query}"
 _DAYS = 7
 # Hyperliquid quotes some coins per thousand units under a "k" prefix.
 _THOUSAND_UNIT_BASES = {"KPEPE": "PEPE"}
+# Highest believable value per chart kind; anything outside 0..limit is dropped.
+_LIMITS = {"mentions": 10**9, "index": 100}
 _FETCH_ERRORS = (OSError, http.client.HTTPException, ValueError)
 
 
@@ -63,7 +65,16 @@ def _series(symbol: str, kind: str, key: str, timeout: float) -> dict:
     points = data.get("series") if isinstance(data, dict) else None
     if not isinstance(points, list):
         raise ValueError("unexpected chart reply")
-    return {p["date"]: p.get("value") for p in points if isinstance(p, dict) and p.get("date")}
+    return {
+        p["date"]: _number(p.get("value"), _LIMITS[kind])
+        for p in points
+        if isinstance(p, dict) and isinstance(p.get("date"), str) and p["date"]
+    }
+
+
+def _number(value, limit: int):
+    """``value`` if it is a number from 0 to ``limit``, else None (NaN fails too)."""
+    return value if type(value) in (int, float) and 0 <= value <= limit else None
 
 
 def _cell(value) -> str:

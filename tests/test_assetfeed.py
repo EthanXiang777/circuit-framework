@@ -220,3 +220,41 @@ def test_env_variable_turns_the_block_on(monkeypatch):
     monkeypatch.setenv("TRADINGAGENTS_ASSETFEED_ENABLED", "true")
 
     assert _apply_env_overrides({"assetfeed_enabled": False})["assetfeed_enabled"] is True
+
+
+def _chart(*points):
+    """A chart reply from ``(date, value)`` pairs of raw JSON text."""
+    series = ",".join(f'{{"date": {d}, "value": {v}}}' for d, v in points)
+    return f'{{"success": true, "data": {{"series": [{series}]}}}}'.encode()
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["1e400", "NaN", "Infinity", "-Infinity", "1" + "0" * 400, "-5", "true", '"many"', "[1]"],
+)
+def test_impossible_values_are_shown_as_missing(api, value):
+    api.answers["mentions"] = _chart(('"2026-01-02"', value), ('"2026-01-03"', "7"))
+    api.answers["index"] = _chart(('"2026-01-02"', value), ('"2026-01-03"', "55.5"))
+
+    block = assetfeed.fetch_assetfeed_daily("BTC", TRADE_DATE)
+
+    assert _rows(block) == ["2026-01-02 | n/a | n/a", "2026-01-03 | 7 | 55.5"]
+
+
+def test_index_outside_its_scale_is_shown_as_missing(api):
+    api.answers["mentions"] = _chart(('"2026-01-02"', "250"))
+    api.answers["index"] = _chart(('"2026-01-02"', "101"))
+
+    block = assetfeed.fetch_assetfeed_daily("BTC", TRADE_DATE)
+
+    assert _rows(block) == ["2026-01-02 | 250 | n/a"]
+
+
+@pytest.mark.parametrize("date", ["20260102", "1" + "0" * 400, '["2026-01-02"]'])
+def test_point_with_a_non_text_date_is_skipped(api, date):
+    api.answers["mentions"] = _chart((date, "3"), ('"2026-01-03"', "7"))
+    api.answers["index"] = _chart(('"2026-01-03"', "50"))
+
+    block = assetfeed.fetch_assetfeed_daily("BTC", TRADE_DATE)
+
+    assert _rows(block) == ["2026-01-03 | 7 | 50"]
