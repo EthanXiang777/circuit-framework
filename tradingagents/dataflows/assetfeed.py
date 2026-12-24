@@ -47,16 +47,16 @@ def _find_coin(symbol: str, key: str, timeout: float) -> dict | None:
     if not isinstance(coins, list):
         raise ValueError("unexpected search reply")
     for coin in coins:
-        if isinstance(coin, dict) and str(coin.get("symbol", "")).upper() == symbol and coin.get("slug"):
+        if isinstance(coin, dict) and str(coin.get("symbol", "")).upper() == symbol:
             return coin
     return None
 
 
-def _series(slug: str, kind: str, key: str, timeout: float) -> dict:
+def _series(symbol: str, kind: str, key: str, timeout: float) -> dict:
     """``{date: value}`` for one chart kind; a value may be None."""
     data = _get(
         "get_chart_data",
-        {"class": "crypto", "identifier": slug, "kind": kind, "days": _DAYS},
+        {"class": "crypto", "identifier": symbol, "kind": kind, "days": _DAYS},
         key,
         timeout,
     )
@@ -89,7 +89,7 @@ def fetch_assetfeed_daily(ticker: str, end_date: str, timeout: float = 10.0) -> 
     series, errors = {}, []
     for kind in ("mentions", "index"):
         try:
-            series[kind] = _series(coin["slug"], kind, key, timeout)
+            series[kind] = _series(coin["symbol"], kind, key, timeout)
         except _FETCH_ERRORS as exc:
             logger.warning("AssetFeed %s fetch failed for %s: %s", kind, ticker, exc)
             errors.append(type(exc).__name__)

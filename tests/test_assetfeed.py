@@ -85,8 +85,8 @@ def test_requests_ask_for_seven_days_and_send_the_key_as_a_header(api):
     urls = [r.full_url for r in api.requests]
     assert urls == [
         "https://api.assetfeed.com/api/v2/search_cryptos?query=BTC",
-        "https://api.assetfeed.com/api/v2/get_chart_data?class=crypto&identifier=bitcoin&kind=mentions&days=7",
-        "https://api.assetfeed.com/api/v2/get_chart_data?class=crypto&identifier=bitcoin&kind=index&days=7",
+        "https://api.assetfeed.com/api/v2/get_chart_data?class=crypto&identifier=BTC&kind=mentions&days=7",
+        "https://api.assetfeed.com/api/v2/get_chart_data?class=crypto&identifier=BTC&kind=index&days=7",
     ]
     for request in api.requests:
         assert request.unredirected_hdrs["X-api-token"] == KEY

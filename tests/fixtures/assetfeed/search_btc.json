@@ -5,15 +5,15 @@
       "id": 1,
       "symbol": "BTC",
       "name": "Bitcoin",
-      "slug": "bitcoin",
-      "rank": 1
+      "average_sentiment": 0.1,
+      "opinions_count": 900
     },
     {
       "id": 2,
       "symbol": "XBTC",
       "name": "Example Wrapped Coin",
-      "slug": "example-wrapped",
-      "rank": 900
+      "average_sentiment": 0,
+      "opinions_count": 3
     }
   ]
 }
