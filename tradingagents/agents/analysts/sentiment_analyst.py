@@ -39,6 +39,8 @@ from tradingagents.agents.utils.structured import (
     bind_structured,
     invoke_structured_or_freetext,
 )
+from tradingagents.dataflows.assetfeed import fetch_assetfeed_daily
+from tradingagents.dataflows.config import get_config
 from tradingagents.dataflows.reddit import fetch_reddit_posts
 from tradingagents.dataflows.stocktwits import fetch_stocktwits_messages
 
@@ -69,6 +71,9 @@ def create_sentiment_analyst(llm):
         news_block = get_news.func(ticker, start_date, end_date)
         stocktwits_block = fetch_stocktwits_messages(ticker, limit=30)
         reddit_block = fetch_reddit_posts(ticker)
+        assetfeed_block = None
+        if state.get("asset_type") == "crypto" and get_config().get("assetfeed_enabled"):
+            assetfeed_block = fetch_assetfeed_daily(ticker, end_date)
 
         system_message = _build_system_message(
             ticker=ticker,
@@ -78,6 +83,7 @@ def create_sentiment_analyst(llm):
             stocktwits_block=stocktwits_block,
             reddit_block=reddit_block,
             asset_type=state.get("asset_type", "stock"),
+            assetfeed_block=assetfeed_block,
         )
 
         prompt = ChatPromptTemplate.from_messages(
@@ -128,14 +134,25 @@ def _build_system_message(
     stocktwits_block: str,
     reddit_block: str,
     asset_type: str = "stock",
+    assetfeed_block: str | None = None,
 ) -> str:
     """Assemble the sentiment-analyst system message with structured data blocks."""
     is_crypto = asset_type == "crypto"
+    source_count = "three"
+    assetfeed_section = ""
+    if assetfeed_block is not None:
+        source_count = "four"
+        assetfeed_section = (
+            "\n\n### AssetFeed daily mentions and sentiment index\n"
+            "How many posts mentioned the coin each day and which way they leaned. "
+            "Daily values, not a price signal.\n\n"
+            f"<start_of_assetfeed>\n{assetfeed_block}\n<end_of_assetfeed>"
+        )
     if is_crypto:
         role = (
             f"You are a crypto market sentiment analyst. Your task is to produce a "
             f"comprehensive sentiment report for the crypto asset {ticker} covering "
-            f"the period from {start_date} to {end_date}, drawing on three "
+            f"the period from {start_date} to {end_date}, drawing on {source_count} "
             f"complementary data sources that have already been collected for you. "
             f"Treat {ticker} as a crypto asset / perpetual market — do not use "
             f"company fundamentals language, earnings framing, or assume equity-style "
@@ -211,7 +228,7 @@ Fast-moving signal. Each message carries a user-labeled sentiment tag (Bullish /
 
 <start_of_reddit>
 {reddit_block}
-<end_of_reddit>
+<end_of_reddit>{assetfeed_section}
 
 ## How to analyze this data (best practices)
 

@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "average_sentiment": 0.1,
+      "opinions_count": 900
+    },
+    {
+      "id": 2,
+      "symbol": "XBTC",
+      "name": "Example Wrapped Coin",
+      "average_sentiment": 0,
+      "opinions_count": 3
+    }
+  ]
+}

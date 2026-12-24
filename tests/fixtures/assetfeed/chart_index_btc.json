@@ -1,0 +1,43 @@
+{
+  "success": true,
+  "data": {
+    "asset": {
+      "class": "crypto",
+      "identifier": "bitcoin",
+      "name": "Bitcoin"
+    },
+    "kind": "index",
+    "unit": "index points (0 = very bearish, 100 = very bullish)",
+    "days": 7,
+    "series": [
+      {
+        "date": "2026-01-02",
+        "value": 41
+      },
+      {
+        "date": "2026-01-03",
+        "value": 44
+      },
+      {
+        "date": "2026-01-04",
+        "value": null
+      },
+      {
+        "date": "2026-01-05",
+        "value": 52
+      },
+      {
+        "date": "2026-01-06",
+        "value": 49
+      },
+      {
+        "date": "2026-01-07",
+        "value": 55
+      },
+      {
+        "date": "2026-01-08",
+        "value": null
+      }
+    ]
+  }
+}

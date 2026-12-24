@@ -44,6 +44,7 @@ _ENV_OVERRIDES = {
     "TRADINGAGENTS_PAPER_MAX_SPREAD_BPS":         "paper_max_spread_bps",
     "TRADINGAGENTS_PAPER_DATABASE_PATH":          "paper_database_path",
     "TRADINGAGENTS_DEFAULT_CRYPTO_STRATEGY":     "default_crypto_strategy",
+    "TRADINGAGENTS_ASSETFEED_ENABLED":            "assetfeed_enabled",
 }
 
 
@@ -200,4 +201,7 @@ DEFAULT_CONFIG = _apply_env_overrides({
     "paper_max_spread_bps": 30.0,
     "paper_database_path": os.path.join(_TRADINGAGENTS_HOME, "circuit", "paper.db"),
     "default_crypto_strategy": "balanced",
+    # Extra Sentiment analyst input on crypto runs: daily mentions and sentiment
+    # index from AssetFeed. Off by default; needs ASSETFEED_API_KEY.
+    "assetfeed_enabled": False,
 })
